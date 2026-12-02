@@ -1,1 +1,105 @@
 
+----INSTALL UBUNTU-----
+UPGRADE AND UPDATE LIBRARIES OF UBUNTU BY FOLLOWING COMMANDS
+
+Commands:
+sudo apt update
+sudo apt upgrade
+sudo apt install gcc
+sudo apt install cmake
+sudo apt install build-essential
+sudo apt install libfftw3-dev OR
+sudo apt-get install -y libfftw3-dev
+----------------------------------
+
+# install Openbabel 
+
+sudo apt install openbabel 
+
+# install Vinna 
+
+sudo apt install autodock-vina
+
+#install MGL tools
+
+wget https://github.com/sannerlab/downloads/releases/download/mgltools-1.5.7/mgltools_x86_64Linux2_1.5.7p1.tar.gz
+
+tar -xzf mgltools_x86_64Linux2_1.5.7p1.tar.gz
+
+cd mgltools_x86_64Linux2_1.5.7
+
+./install.sh
+
+cd ..
+
+------------------------ receptor.pdb to pdbqt---------------------
+
+
+#------------------using ucsf chimera---------------------------
+
+#video link: https://www.youtube.com/watch?v=3swQtX8l7Vc&t=855s
+
+
+#STEPS FOR MULTIPLE LIGANDS DOCKING 
+
+# First you need to perform docking in UCSF-Chimera, with any one ligand, once this is done, you can use the output "docking.receptor.pdbqt" file for following steps.  
+
+#Place the docking.receptor.pdbqt or file having the name like "xxxx.receptor.pdbqt" in to a new folder (working directory), note: this file will be generated previously while performing docking in UCSF-Chimera. 
+
+
+--------------------------OR--------------------------------
+-----------------------using python script---------------------------------
+
+
+#download the following python script from:()  OR #/home/yourpath/mgltools_x86_64Linux2_1.5.7/MGLToolsPckgs/AutoDockTools/Utilities24/
+
+prepare_receptor.py OR  prepare_receptor4.py  
+
+
+./mgltools_x86_64Linux2_1.5.7/bin/pythonsh ./prepare_receptor.py -r receptor.pdb -v -o receptor.pdbqt -A checkhydrogens
+
+
+# rename this file as simply "receptor.pdbqt"
+
+# place the files "conf.txt" and pearl script "Vina_linux.pl" in the working directory (You will find this files from github)
+
+# At this point you will have following files in the working directory: (1) receptor.pdbqt, (2)conf.txt, (3)Vina_linux.pl and (4) ligand multiple files or single file with multiple ligands in sdf format.
+
+# open and edit "conf.txt" to enter the position coordinates for X, Y and Z previously noted down while making docking grid in UCSF-Chimera and also entetr the size of the grid box.   
+
+ 
+ -----------ligands preparation-----------------------
+ 
+ 
+obabel -isdf 100.sdf -osdf -O *.sdf --split 
+
+# Minimization of ligands 
+
+obminimize
+
+obminimize -ff MMFF94 -n 1000 *.sdf
+
+#convert ligands in sdf to pdbqt format 
+
+obabel -isdf *.sdf -opdbqt -O*.pdbqt 
+   #Once this step is done, delet the sdf files of ligands from the working folder. 
+
+# Make ligand text file for info. 
+
+ls > ligand.txt 
+
+
+
+# Open ligand.txt and delet all other lines other than ligand names. 
+
+# Run the perl script for docking, here you should have "receptor.pdbqt" file from chimera or anwhere which is optimized and minimized. 
+
+perl Vina_linux.pl
+  ligand.txt 
+        #If you get error in terms of "--log" then delet open the pearl script and delet the following "--log @arr_file[$i]_log.log" in the last line of the script.
+# To prepare result table 
+
+tail -n11 *.log>results.txt  
+
+# prepare protein ligand complex in chimera, for this open naked protein in CCSF Chimera, then open the output pdbqt file of ligand of your wish/need from Tools>Structure/Binding Analysis > ViewDock
+# Save the appropriate pose using File > Save PDB > input file name , choose protein and pose of choice by pressing ctrl select> choose "a single file" under  "Save multiple models in" and lastly press Save. 
