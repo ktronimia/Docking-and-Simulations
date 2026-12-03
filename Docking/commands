@@ -55,6 +55,10 @@ cd ..
 
 prepare_receptor.py OR  prepare_receptor4.py  
 
+python prepare_receptor.py -r receptor.pdb -v -o receptor.pdbqt -A checkhydrogens 
+
+#require python version 2.7  ##OR run the following code
+
 
 ./mgltools_x86_64Linux2_1.5.7/bin/pythonsh ./prepare_receptor.py -r receptor.pdb -v -o receptor.pdbqt -A checkhydrogens
 
